@@ -37,7 +37,7 @@ Operações adicionais de API podem ser implementadas depois com contratos expl�
 | `id` | identificador | gerado pelo sistema |
 | `title` | texto | obrigatório e não vazio |
 | `description` | texto | obrigatório e não vazio |
-| `startDate` | data no formato `YYYY-MM-DD` | obrigatória |
+| `startDate` | data no formato `YYYY-MM-DD` | obrigatória; deve ser única entre os treinamentos já cadastrados |
 | `durationHours` | inteiro | obrigatório e maior que zero |
 
 ## Contrato da API para criação
@@ -66,6 +66,20 @@ Operações adicionais de API podem ser implementadas depois com contratos expl�
   }
   ```
 
+### Conflito de dados
+
+- Status: `409 Conflict`
+- Ocorre quando `startDate` já é usada por outro treinamento cadastrado
+- Corpo no mesmo formato da falha de validação:
+
+  ```json
+  {
+    "errors": {
+      "startDate": ["Já existe um treinamento cadastrado com esta data de início."]
+    }
+  }
+  ```
+
 ## Comportamento da interface
 
 - desabilitar ou proteger novo envio enquanto a requisição estiver em andamento;
@@ -82,6 +96,7 @@ Operações adicionais de API podem ser implementadas depois com contratos expl�
 5. Dados válidos produzem `201`, um identificador e um recurso consultável depois da criação.
 6. Pela interface, dados válidos produzem confirmação e o novo item aparece na lista.
 7. Pela interface, uma falha preserva os dados preenchidos e apresenta mensagem útil.
+8. Dada uma `startDate` já usada por outro treinamento cadastrado, quando o cadastro for enviado, então a API rejeita a criação com `409 Conflict` e identifica o campo `startDate`.
 
 ## Evidências esperadas
 
@@ -92,6 +107,7 @@ Operações adicionais de API podem ser implementadas depois com contratos expl�
 | armazenamento | consulta bem-sucedida após reiniciar a API |
 | sucesso na interface | fluxo executado no navegador |
 | erro na interface | fluxo de falha executado no navegador |
+| unicidade de `startDate` | resposta HTTP de conflito e teste automatizado |
 | integração contínua | workflow executando build e testes |
 
 ## Decisões ainda abertas
